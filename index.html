@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bright Mark Academy - Premium Portal</title>
+    
+    <script src="https://cdn.jsdelivr.net/gh/evidenceprime/html-docx-js/dist/html-docx.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #001f3f;
+            --accent: #f39c12;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --glass: rgba(255, 255, 255, 0.95);
+            --telegram: #0088cc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; background: #f0f2f5; color: #333;
+        }
+
+        header {
+            background: linear-gradient(135deg, #001f3f 0%, #003366 100%);
+            color: white; padding: 45px 10px; text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        marquee {
+    background: linear-gradient(90deg, #ffd700, #ffcc00, #ffd700);
+    color: #001f3f;
+    padding: 15px 0;
+    font-weight: 900;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    border-top: 2px solid rgba(255,255,255,0.3);
+    border-bottom: 2px solid rgba(0,0,0,0.1);
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+}
+        .main-container {
+            max-width: 1000px; margin: 40px auto;
+            background: white; padding: 40px; border-radius: 35px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+        }
+
+        .search-area { text-align: center; margin-bottom: 40px; }
+        
+        /* የተማሪ መፈለጊያ ሳጥን ማስተካከያ */
+        input[id="searchKey"] {
+            padding: 18px 25px; width: 320px; border: 2px solid #ddd; border-radius: 50px;
+            font-size: 1.1rem; outline: none; transition: 0.3s;
+        }
+        
+        .btn-search {
+            padding: 18px 45px; background: linear-gradient(to right, #f39c12, #e67e22);
+            color: white; border: none; border-radius: 50px; cursor: pointer;
+            font-weight: bold; margin-left: 10px; transition: 0.4s;
+        }
+
+        #result-card { display: none; animation: slideUp 0.8s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; } }
+
+        .id-card-display {
+            display: flex; flex-direction: column; align-items: center;
+            background: var(--glass); padding: 30px; border-radius: 25px;
+            margin-bottom: 35px; border: 1px solid #eee;
+        }
+        .student-photo-large {
+            width: 100%; max-width: 500px; height: 300px;
+            object-fit: contain; background: #fff; border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 20px;
+        }
+
+        .section-box {
+            background: #f9f9f9; padding: 20px; border-radius: 20px; margin-bottom: 20px;
+        }
+
+        .section-title {
+            background: var(--primary); color: white; padding: 12px 25px;
+            border-radius: 50px; margin: 10px 0 20px 0; font-size: 1.2rem;
+            display: inline-block; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .info-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;
+        }
+        .info-item {
+            background: #fff; padding: 20px; border-radius: 18px; border: 1px solid #f0f0f0; transition: 0.3s;
+        }
+        .label-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
+        .rating-text { font-size: 0.9rem; color: var(--info); margin-bottom: 5px; font-style: italic; }
+        .progress-bg { background: #eee; height: 12px; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; border-radius: 10px; transition: width 1.5s ease-in-out; }
+
+        .comment-box { margin-top: 30px; padding: 25px; border-radius: 20px; border-left: 10px solid; }
+        .teacher-box { background: #e8f5e9; border-color: var(--success); }
+        .parent-box { background: #fff3e0; border-color: var(--accent); }
+        textarea {
+            width: 100%; padding: 15px; border: 1px solid #ccc; border-radius: 12px;
+            margin-top: 10px; font-family: inherit; font-size: 1rem; box-sizing: border-box;
+        }
+
+        .btn-send-container { text-align: center; margin-top: 40px; }
+        .btn-telegram {
+            background: var(--telegram); color: white; padding: 20px 45px;
+            border: none; border-radius: 50px; font-size: 1.2rem; font-weight: bold;
+            cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 15px;
+            box-shadow: 0 10px 25px rgba(0, 136, 204, 0.4);
+        }
+        .btn-telegram:hover { transform: scale(1.05); background: #0077b5; }
+
+        .school-slogan {
+            margin-top: 50px; text-align: center; padding: 30px;
+            background: #001f3f; border-radius: 25px; position: relative; overflow: hidden;
+        }
+        .slogan-text {
+            font-size: 2.2rem; font-weight: 900;
+            background: linear-gradient(to right, #fff 20%, #ffd700 40%, #ffd700 60%, #fff 80%);
+            background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: shine 3s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        .dev-footer {
+            margin-top: 60px; background: linear-gradient(135deg, #001529 0%, #003366 100%);
+            padding: 40px; border-radius: 30px; color: white; text-align: center;
+            position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+        }
+        .dev-footer::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(243,156,18,0.2) 0%, transparent 70%);
+            animation: rotateGlow 8s linear infinite;
+        }
+        @keyframes rotateGlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .dev-name { font-size: 2.2rem; font-weight: 900; color: #f39c12; letter-spacing: 2px; position: relative; }
+        .dev-title { font-size: 1.1rem; color: #bdc3c7; margin-top: 10px; position: relative; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Bright Mark Academy (ብሪይት ማርክ ትምህርት ቤት)</h1>
+      <h2 style="font-size: 2.5rem; margin-bottom: 10px;">ከመስከረም እስከ ጥር የተማሪዎች ቆይታ</h2>
+    <p style="font-size: 1.2rem; opacity: 0.9;">Parent-Teacher Conference  ወላጅ እና አስተማሪወች ክፍት ውይይት2018</p>
+    <h2>የተማሪዎችቻችን  የሁለገብ ክትትል ፖርታል - እሁድ ጥር  3 2018</h2>
+</header>
+
+<marquee>እንኳን ደህና መጡ! ብሪይት ማርክ - "የልጅዎ ስኬት ቁልፍ"</marquee>
+
+<div class="main-container">
+    <div class="search-area">
+        <input type="text" id="searchKey" placeholder="በስም ወይም በ ID (01, 02...) ይፈልጉ">
+        <button class="btn-search" onclick="fetchStudent()">መረጃ አምጣ</button>
+    </div>
+
+    <div id="result-card">
+        <div class="id-card-display">
+            <img id="stImg" src="" class="student-photo-large">
+            <div style="text-align:center;">
+                <h2 id="stName" style="margin:0; color:var(--primary); font-size: 2.5rem;">-</h2>
+                <p style="font-size:1.2rem;">ID: <span id="stIdDisplay">00</span> | ጾታ: <span id="stSexDisplay">-</span></p>
+                <input type="file" id="fileInp" style="display:none" onchange="updateImg(this)">
+                <button onclick="document.getElementById('fileInp').click()" style="padding: 10px 25px; cursor:pointer; border-radius: 50px; border:1px solid #ccc; background: #fff;">ፎቶ ቀይር</button>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title">🛡️ ፩. የወላጅ ክትትል</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label-row"><span>የወላጅ የቅርብ ክትትል</span> <span>95%</span></div>
+                    <div class="rating-text">ሁኔታው: እጅግ በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:95%; background:var(--success);"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title">📚 ፪. የትምህርት ክትትል</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label-row"><span>የእጅ ጽሁፍ ብቃት</span> <span>85%</span></div>
+                    <div class="rating-text">ሁኔታው: በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:85%; background:var(--info);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የክፍል ስራ ተሳትፎ</span> <span>92%</span></div>
+                    <div class="rating-text">ሁኔታው: እጅግ በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:92%; background:var(--info);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የቤት ስራ አፈጻጸም</span> <span>88%</span></div>
+                    <div class="rating-text">ሁኔታው: በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:88%; background:var(--info);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>ኖት የመጻፍ ፍላጎት</span> <span>80%</span></div>
+                    <div class="rating-text">ሁኔታው: ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:80%; background:var(--info);"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <div class="section-title">⚖️ ፫. የስነ-ምግባር ሁኔታ</div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label-row"><span>የግቢ ውስጥ ስነስርዓት</span> <span>98%</span></div>
+                    <div class="rating-text">ሁኔታው: እጅግ በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:98%; background:var(--success);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የክፍል ውስጥ ስነስርዓት</span> <span>95%</span></div>
+                    <div class="rating-text">ሁኔታው: እጅግ በጣም ጥሩ</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:95%; background:var(--success);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የማርፈድ ብዛት</span> <span>2%</span></div>
+                    <div class="rating-text">ሁኔታው: ዝቅተኛ (ጥሩ)</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:2%; background:var(--danger);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የቀሪ ብዛት</span> <span>0%</span></div>
+                    <div class="rating-text">ሁኔታው: የለም (በጣም ጥሩ)</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:0%; background:var(--danger);"></div></div>
+                </div>
+                <div class="info-item">
+                    <div class="label-row"><span>የቅጣት ብዛት</span> <span>0%</span></div>
+                    <div class="rating-text">ሁኔታው: የለም</div>
+                    <div class="progress-bg"><div class="progress-fill" style="width:0%; background:var(--danger);"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="comment-box teacher-box">
+            <strong>👨‍🏫 የመምህሩ ምርመራ (Teacher's Remark):</strong>
+            <textarea id="teacherRemark" rows="4"></textarea>
+        </div>
+
+        <div class="comment-box parent-box">
+            <strong>👪 የወላጆች አስተያየት (Parent's Comment):</strong>
+            <textarea id="parentComment" rows="4" placeholder="ወላጅ እዚህ ጋር አስተያየትዎን ይጻፉ..."></textarea>
+        </div>
+
+        <div class="btn-send-container">
+            <button class="btn-telegram" onclick="generateWordAndRedirect()">
+                <i class="fa-solid fa-paper-plane"></i> አስተያየቱን ላክ <i class="fa-brands fa-telegram"></i>
+            </button>
+        </div>
+
+        <div class="school-slogan">
+            <div class="slogan-text">ብሪይት ማርክ የልጅዎ ስኬት ቁልፍ!</div>
+        </div>
+    </div>
+
+    <div class="dev-footer">
+        <div class="dev-name">Muktar Baye</div>
+        <div class="dev-title">ICT Teacher & Full-Stack Developer</div>
+        <p style="margin-top: 15px; opacity: 0.5; position: relative;">© 2026 Bright Mark Digital Lab</p>
+    </div>
+</div>
+
+<script>
+    // ከ Excel የተገኙ 36ቱ ተማሪዎች ዝርዝር
+    const students = [
+        {id: "55", name: "Abdelah Mubark Kedir", sex: "M"},
+        {id: "08", name: "Abel Zebre Nida", sex: "M"},
+        {id: "01", name: "Abiy Engdayehu Fenta", sex: "M"},
+        {id: "900", name: "Ahmed Seid Yehya", sex: "M"},
+        {id: "2", name: "Amar Abdilsemed Hussen", sex: "M"},
+        {id: "52", name: "Amar Mukerem Bedru", sex: "M"},
+        {id: "57", name: "Ananiya Kibru Tadese", sex: "M"},
+        {id: "28", name: "Betsnat Tadese Girma", sex: "F"},
+        {id: "49", name: "Daniya Ahmed Nuri", sex: "F"},
+        {id: "17", name: "Ekram Misbah shikur", sex: "F"},
+        {id: "32", name: "Esmael Ebrahim Nuri", sex: "M"},
+        {id: "47", name: "Feriha Mohammed Kasim", sex: "F"},
+        {id: "31", name: "Feruza Mohammed Ahmed", sex: "F"},
+        {id: "02", name: "Hafiza Mohammed Shafi", sex: "F"},
+        {id: "69", name: "Hafsa Dawd Yassin", sex: "F"},
+        {id: "21", name: "Kalkidan derese Deno", sex: "F"},
+        {id: "19", name: "Kebron Eyasu Niguse", sex: "M"},
+        {id: "14", name: "Kirubeal Tarekegn Jemal", sex: "M"},
+        {id: "100", name: "Mahir Murad Shemsu", sex: "M"},
+        {id: "46", name: "Megfira Eliyas Negash", sex: "F"},
+        {id: "51", name: "Mehammed Hashim Sherif", sex: "M"},
+        {id: "45", name: "Meryem Miftah Kedir", sex: "F"},
+        {id: "50", name: "Rahmet Yassin Ahmed", sex: "F"},
+        {id: "24", name: "Raniya Abdurahman Ali", sex: "F"},
+        {id: "11", name: "Reyan Amare Worku", sex: "M"},
+        {id: "03", name: "Rumeysa Jilalu Mehammed", sex: "F"},
+        {id: "76", name: "Samiya Ayatullah Hamudin", sex: "F"},
+        {id: "67", name: "Sebrina Jemalu Muzemil", sex: "F"},
+        {id: "16", name: "Sekina Sela Shamul", sex: "F"},
+        {id: "29", name: "Selahadin Fuad Heyru", sex: "M"},
+        {id: "66", name: "Smir Fekri Nesru", sex: "M"},
+        {id: "62", name: "Tesnim Abdurezak Musema", sex: "F"},
+        {id: "56", name: "Umer Jamil Mehammed", sex: "M"},
+        {id: "13", name: "Umer Mohammed Abrar", sex: "M"},
+        {id: "64", name: "Yassin Esmael Kedir", sex: "M"},
+        {id: "07", name: "Yusra Mifta Yassin", sex: "F"}
+    ];
+
+    function fetchStudent() {
+        const key = document.getElementById('searchKey').value.trim().toLowerCase();
+        
+        // ተማሪውን መፈለግ
+        const student = students.find(s => 
+            s.id === key || 
+            s.id === (key.length === 1 ? '0' + key : key) || 
+            s.name.toLowerCase().includes(key)
+        );
+
+        if (student) {
+            document.getElementById('stName').innerText = student.name;
+            document.getElementById('stIdDisplay').innerText = student.id;
+            document.getElementById('stSexDisplay').innerText = (student.sex === 'M' ? 'ወንድ' : 'ሴት');
+            
+            const imgElement = document.getElementById('stImg');
+            
+            // ፎቶውን ከ HTML ፋይሉ ጎን በቀጥታ በስሙ መፈለግ
+            // ፎቶው "Abel Zebre Nida.png" ተብሎ የተቀመጠ ከሆነ በቀጥታ ያገኘዋል
+            const photoName = student.name + ".png";
+            imgElement.src = encodeURIComponent(photoName); 
+
+            // ፎቶው ካልተገኘ (ስሙ ከተሳሳተ)
+            imgElement.onerror = function() {
+                console.error("ፎቶው አልተገኘም: " + photoName);
+                this.src = "https://via.placeholder.com/600x350?text=Photo+Not+Found";
+            };
+
+            // አስተያየት በጾታ
+            document.getElementById('teacherRemark').value = student.sex === 'M' ? 
+                "ተማሪው በትምህርቱ ላይ እጅግ የሚያስመሰግን ጥረት እያደረገ ነው።" : 
+                "ተማሪዋ በትምህርቷ ላይ እጅግ የሚያስመሰግን ጥረት እያደረገች ነው።";
+                
+            document.getElementById('result-card').style.display = 'block';
+        } else {
+            alert("ተማሪው አልተገኘም!");
+        }
+    }
+
+    function generateWordAndRedirect() {
+        const studentName = document.getElementById('stName').innerText;
+        const parentComment = document.getElementById('parentComment').value;
+        const teacherRemark = document.getElementById('teacherRemark').value;
+
+        if (!parentComment.trim()) {
+            alert("እባክዎ መጀመሪያ አስተያየትዎን ይጻፉ!");
+            return;
+        }
+
+        const content = `
+            <div style="font-family: 'Arial'; padding: 20px;">
+                <h1 style="text-align: center; color: #001f3f;">Bright Mark Academy</h1>
+                <h2 style="text-align: center;">የተማሪ ክትትል እና የወላጅ አስተያየት</h2>
+                <hr>
+                <p><strong>የተማሪ ስም:</strong> ${studentName}</p>
+                <p><strong>ቀን:</strong> ${new Date().toLocaleDateString('am-ET')}</p>
+                <br>
+                <h3>የመምህሩ ምርመራ:</h3>
+                <p>${teacherRemark}</p>
+                <br>
+                <h3>የወላጅ አስተያየት:</h3>
+                <p>${parentComment}</p>
+            </div>
+        `;
+
+        const converted = htmlDocx.asBlob(content);
+        saveAs(converted, `${studentName}_አስተያየት.docx`);
+
+        setTimeout(() => {
+            alert("ፋይሉ ወርዷል! አሁን ለ @brightmark2008 ይላኩ።");
+            window.location.href = "https://t.me/brightmark2008";
+        }, 1500);
+    }
+
+    function updateImg(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('stImg').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+</body>
+</html>
